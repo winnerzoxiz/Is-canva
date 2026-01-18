@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ภารกิจต้านโกง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Prompt', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+    }
+    
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .slide-up {
+      animation: slide-up 0.5s ease-out forwards;
+    }
+    
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+    
+    .confetti-piece {
+      animation: confetti 1s ease-out forwards;
+    }
+    
+    .level-path {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+    }
+    
+    .card-gradient {
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+    }
+    
+    .option-hover:hover {
+      transform: translateX(8px);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+    }
+    
+    .level-node {
+      transition: all 0.3s ease;
+    }
+    
+    .level-node:hover:not(.locked) {
+      transform: scale(1.1);
+    }
+    
+    .level-connector {
+      height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full overflow-auto" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);"><!-- Start Screen -->
+   <div id="start-screen" class="min-h-full flex flex-col items-center justify-center p-6">
+    <div class="text-center max-w-lg">
+     <div class="float-animation mb-8">
+      <svg width="120" height="120" viewbox="0 0 120 120" class="mx-auto"><circle cx="60" cy="60" r="55" fill="#3b82f6" opacity="0.2" /> <circle cx="60" cy="60" r="45" fill="#3b82f6" opacity="0.3" /> <path d="M60 25 L70 50 L95 50 L75 65 L82 90 L60 75 L38 90 L45 65 L25 50 L50 50 Z" fill="#fbbf24" /> <path d="M50 55 L55 70 L70 70 L70 55 Z" fill="#1e3a5f" /> <circle cx="60" cy="48" r="8" fill="#1e3a5f" />
+      </svg>
+     </div>
+     <h1 id="title-display" class="text-4xl md:text-5xl font-bold text-white mb-4">ภารกิจต้านโกง</h1>
+     <p id="welcome-display" class="text-lg text-blue-200 mb-8">ยินดีต้อนรับสู่ภารกิจพิชิตความซื่อสัตย์</p>
+     <p class="text-slate-300 mb-8">เรียนรู้และทดสอบความเข้าใจเกี่ยวกับการต่อต้านการทุจริต<br>
+      ผ่านสถานการณ์จำลองที่สนุกและท้าทาย</p><button onclick="startGame()" class="pulse-glow bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-10 py-4 rounded-full text-xl hover:from-blue-600 hover:to-purple-600 transition-all duration-300 shadow-lg"> 🚀 เริ่มภารกิจ </button>
+     <div class="mt-12 grid grid-cols-3 gap-4 text-center">
+      <div class="bg-white/10 rounded-xl p-4">
+       <div class="text-3xl mb-2">
+        🎯
+       </div>
+       <p class="text-blue-200 text-sm">5 ด่าน</p>
+      </div>
+      <div class="bg-white/10 rounded-xl p-4">
+       <div class="text-3xl mb-2">
+        ⭐
+       </div>
+       <p class="text-blue-200 text-sm">สะสมดาว</p>
+      </div>
+      <div class="bg-white/10 rounded-xl p-4">
+       <div class="text-3xl mb-2">
+        🏆
+       </div>
+       <p class="text-blue-200 text-sm">รับเกียรติบัตร</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Level Map Screen -->
+   <div id="level-map" class="min-h-full p-6 hidden">
+    <div class="max-w-2xl mx-auto">
+     <div class="flex justify-between items-center mb-8">
+      <h2 class="text-2xl font-bold text-white">🗺️ แผนที่ภารกิจ</h2>
+      <div class="flex items-center gap-4">
+       <div class="bg-white/10 rounded-full px-4 py-2 flex items-center gap-2"><span class="text-yellow-400">⭐</span> <span id="total-stars" class="text-white font-semibold">0</span>
+       </div>
+      </div>
+     </div>
+     <div id="level-nodes" class="relative py-8"><!-- Level nodes will be generated here -->
+     </div>
+     <div class="mt-8 bg-white/10 rounded-2xl p-6">
+      <h3 class="text-lg font-semibold text-white mb-3">📊 ความคืบหน้า</h3>
+      <div class="bg-white/20 rounded-full h-4 overflow-hidden">
+       <div id="overall-progress" class="progress-bar h-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <p id="progress-text" class="text-blue-200 text-sm mt-2">0/5 ด่านสำเร็จ</p>
+     </div>
+    </div>
+   </div><!-- Quiz Screen -->
+   <div id="quiz-screen" class="min-h-full p-4 md:p-6 hidden">
+    <div class="max-w-2xl mx-auto"><!-- Header -->
+     <div class="flex justify-between items-center mb-6"><button onclick="showLevelMap()" class="text-white/70 hover:text-white transition-colors flex items-center gap-2">
+       <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7" />
+       </svg> กลับ </button>
+      <div class="flex items-center gap-4">
+       <div id="level-badge" class="bg-blue-500/30 text-blue-200 px-4 py-1 rounded-full text-sm font-medium">
+        ด่าน 1
+       </div>
+       <div class="flex items-center gap-1"><span id="question-stars" class="text-yellow-400">☆☆☆</span>
+       </div>
+      </div>
+     </div><!-- Progress -->
+     <div class="bg-white/10 rounded-full h-2 mb-6 overflow-hidden">
+      <div id="quiz-progress" class="progress-bar h-full transition-all duration-300" style="width: 0%"></div>
+     </div><!-- Question Card -->
+     <div id="question-card" class="card-gradient rounded-3xl p-6 md:p-8 shadow-2xl slide-up"><!-- Scenario -->
+      <div class="mb-6">
+       <div class="flex items-center gap-2 mb-4"><span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-medium">📖 สถานการณ์</span> <span id="question-number" class="text-slate-400 text-sm">คำถามที่ 1/3</span>
+       </div>
+       <p id="scenario-text" class="text-slate-700 text-lg leading-relaxed"></p>
+      </div><!-- Character -->
+      <div id="character-section" class="flex items-start gap-4 mb-6 bg-slate-50 rounded-2xl p-4">
+       <div id="character-avatar" class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-3xl flex-shrink-0">
+        👤
+       </div>
+       <div>
+        <p id="character-name" class="font-semibold text-slate-800"></p>
+        <p id="character-dialogue" class="text-slate-600 text-sm mt-1 italic"></p>
+       </div>
+      </div><!-- Question -->
+      <div class="mb-6">
+       <p id="question-text" class="text-xl font-semibold text-slate-800"></p>
+      </div><!-- Options -->
+      <div id="options-container" class="space-y-3"><!-- Options will be generated here -->
+      </div>
+     </div><!-- Feedback Modal -->
+     <div id="feedback-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div id="feedback-content" class="bg-white rounded-3xl p-8 max-w-md w-full text-center slide-up">
+       <div id="feedback-icon" class="text-6xl mb-4">
+        ✅
+       </div>
+       <h3 id="feedback-title" class="text-2xl font-bold mb-2"></h3>
+       <p id="feedback-text" class="text-slate-600 mb-6"></p>
+       <div id="feedback-explanation" class="bg-slate-50 rounded-xl p-4 mb-6 text-left">
+        <p class="text-sm font-semibold text-slate-700 mb-2">💡 เรียนรู้เพิ่มเติม:</p>
+        <p id="explanation-text" class="text-sm text-slate-600"></p>
+       </div><button id="next-button" onclick="nextQuestion()" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-8 py-3 rounded-full hover:from-blue-600 hover:to-purple-600 transition-all"> ต่อไป → </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="result-screen" class="min-h-full flex items-center justify-center p-6 hidden">
+    <div class="text-center max-w-lg">
+     <div id="result-icon" class="text-8xl mb-6">
+      🏆
+     </div>
+     <h2 id="result-title" class="text-3xl font-bold text-white mb-4">ยอดเยี่ยม!</h2>
+     <p id="result-message" class="text-blue-200 mb-6"></p>
+     <div class="bg-white/10 rounded-2xl p-6 mb-8">
+      <div class="grid grid-cols-2 gap-6">
+       <div>
+        <p class="text-slate-300 text-sm">คะแนนที่ได้</p>
+        <p id="result-score" class="text-4xl font-bold text-white">0/3</p>
+       </div>
+       <div>
+        <p class="text-slate-300 text-sm">ดาวที่ได้รับ</p>
+        <p id="result-stars" class="text-4xl">⭐⭐⭐</p>
+       </div>
+      </div>
+     </div>
+     <div class="flex flex-col gap-4"><button onclick="showLevelMap()" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-8 py-4 rounded-full hover:from-blue-600 hover:to-purple-600 transition-all"> 🗺️ กลับสู่แผนที่ </button> <button onclick="retryLevel()" class="bg-white/10 text-white font-semibold px-8 py-4 rounded-full hover:bg-white/20 transition-all"> 🔄 เล่นด่านนี้อีกครั้ง </button>
+     </div>
+    </div>
+   </div><!-- Final Certificate Screen -->
+   <div id="certificate-screen" class="min-h-full flex items-center justify-center p-6 hidden">
+    <div class="bg-gradient-to-br from-yellow-50 to-amber-100 rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl border-4 border-yellow-400">
+     <div class="text-6xl mb-4">
+      🎓
+     </div>
+     <h2 class="text-3xl font-bold text-slate-800 mb-2">ใบประกาศเกียรติคุณ</h2>
+     <p class="text-slate-600 mb-6">ขอมอบให้แก่ผู้ผ่านภารกิจต้านโกงทุกด่าน</p>
+     <div class="bg-white rounded-2xl p-6 mb-6 shadow-inner">
+      <p class="text-slate-700 mb-4">คุณได้พิสูจน์ความเข้าใจในเรื่อง<br><strong class="text-blue-600">การต่อต้านการทุจริต</strong></p>
+      <div class="flex justify-center gap-2 text-4xl"><span id="cert-stars">⭐⭐⭐⭐⭐</span>
+      </div>
+      <p id="cert-total-stars" class="text-slate-500 text-sm mt-2">รวม 15 ดาว</p>
+     </div>
+     <div class="bg-blue-50 rounded-xl p-4 mb-6 text-left">
+      <p class="text-sm font-semibold text-blue-700 mb-2">🌟 คุณได้เรียนรู้:</p>
+      <ul class="text-sm text-blue-600 space-y-1">
+       <li>• การรับรู้และปฏิเสธการติดสินบน</li>
+       <li>• ความซื่อสัตย์ในการเรียนและการสอบ</li>
+       <li>• การรายงานการทุจริตอย่างถูกต้อง</li>
+       <li>• การตัดสินใจที่มีจริยธรรม</li>
+       <li>• การสร้างวัฒนธรรมความโปร่งใส</li>
+      </ul>
+     </div><button onclick="restartGame()" class="bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-800 font-semibold px-8 py-4 rounded-full hover:from-yellow-500 hover:to-amber-600 transition-all shadow-lg"> 🔄 เล่นใหม่ตั้งแต่ต้น </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default config
+    const defaultConfig = {
+      game_title: 'ภารกิจต้านโกง',
+      welcome_message: 'ยินดีต้อนรับสู่ภารกิจพิชิตความซื่อสัตย์',
+      primary_color: '#3b82f6',
+      secondary_color: '#8b5cf6',
+      background_color: '#0f172a',
+      text_color: '#ffffff',
+      accent_color: '#fbbf24'
+    };
+
+    // Game data
+    const levels = [
+      {
+        id: 1,
+        title: 'ด่านที่ 1: ของขวัญลึกลับ',
+        icon: '🎁',
+        questions: [
+          {
+            scenario: 'คุณเป็นเจ้าหน้าที่รับเรื่องร้องเรียนของโรงเรียน มีผู้ปกครองนักเรียนมาขอพบและมอบกระเช้าผลไม้ราคาแพงให้ พร้อมพูดว่า "ฝากดูแลเรื่องลูกชายผมด้วยนะครับ เรื่องที่โดนร้องเรียนน่ะ"',
+            character: { name: 'คุณพ่อของนักเรียน', avatar: '👨‍💼', dialogue: 'ช่วยดูแลเรื่องลูกผมหน่อยนะครับ ของเล็กน้อย...' },
+            question: 'คุณจะทำอย่างไร?',
+            options: [
+              { text: 'รับไว้ก่อน เดี๋ยวค่อยพิจารณาเรื่องทีหลัง', correct: false },
+              { text: 'ปฏิเสธอย่างสุภาพ และอธิบายว่าจะพิจารณาเรื่องตามข้อเท็จจริง', correct: true },
+              { text: 'รับไว้แล้วบอกว่าจะช่วยเหลือ', correct: false },
+              { text: 'บอกให้เพิ่มมูลค่าของขวัญอีก', correct: false }
+            ],
+            explanation: 'การรับของขวัญที่มีเจตนาแลกกับการเอื้อประโยชน์ถือเป็นการรับสินบน แม้จะเป็นของขวัญก็ตาม ควรปฏิเสธอย่างสุภาพและยืนยันว่าจะทำงานตามหน้าที่อย่างเป็นธรรม'
+          },
+          {
+            scenario: 'หลังจากที่คุณปฏิเสธของขวัญ ผู้ปกครองท่านนั้นโทรศัพท์มาหาคุณอีกครั้ง เสนอให้เงินสด 5,000 บาท เพื่อ "ขอบคุณล่วงหน้า"',
+            character: { name: 'คุณพ่อของนักเรียน', avatar: '👨‍💼', dialogue: 'ผมจะโอนเงินให้ครับ ไม่ต้องเป็นห่วง ไม่มีใครรู้หรอก' },
+            question: 'คุณควรดำเนินการอย่างไร?',
+            options: [
+              { text: 'รับไว้เพราะไม่มีใครรู้', correct: false },
+              { text: 'ปฏิเสธและรายงานผู้บังคับบัญชาทันที', correct: true },
+              { text: 'บอกให้โอนเข้าบัญชีอื่นแทน', correct: false },
+              { text: 'ไม่ตอบรับโทรศัพท์', correct: false }
+            ],
+            explanation: 'การเสนอเงินเพื่อแลกกับการปฏิบัติหน้าที่เป็นความผิดฐานให้สินบน ต้องปฏิเสธและรายงานผู้บังคับบัญชาเพื่อดำเนินการตามระเบียบ การเงียบหรือหลีกเลี่ยงไม่ใช่ทางออกที่ถูกต้อง'
+          },
+          {
+            scenario: 'เพื่อนร่วมงานของคุณเล่าให้ฟังว่าเคยรับของขวัญจากผู้ปกครองเหมือนกัน และบอกว่า "ไม่เห็นเป็นอะไรเลย ทุกคนก็ทำกัน"',
+            character: { name: 'เพื่อนร่วมงาน', avatar: '👩‍💼', dialogue: 'เรื่องเล็กๆ แค่นี้ ไม่ต้องซีเรียสหรอก' },
+            question: 'คุณจะตอบเพื่อนอย่างไร?',
+            options: [
+              { text: 'เห็นด้วยและบอกว่าครั้งหน้าจะรับบ้าง', correct: false },
+              { text: 'ไม่พูดอะไร ปล่อยให้เป็นเรื่องของเพื่อน', correct: false },
+              { text: 'อธิบายว่าการรับของขวัญแบบนี้ผิดจริยธรรมและอาจผิดกฎหมาย', correct: true },
+              { text: 'แอบไปฟ้องหัวหน้าทันที', correct: false }
+            ],
+            explanation: 'การที่ "ทุกคนทำ" ไม่ได้ทำให้สิ่งผิดกลายเป็นสิ่งถูก ควรอธิบายให้เพื่อนเข้าใจอย่างสุภาพ และหากเห็นว่าเป็นปัญหาร้ายแรง อาจแนะนำให้หยุดพฤติกรรมดังกล่าว'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'ด่านที่ 2: ความซื่อสัตย์ในห้องสอบ',
+        icon: '📝',
+        questions: [
+          {
+            scenario: 'คุณกำลังทำข้อสอบปลายภาค เพื่อนสนิทที่นั่งข้างๆ ส่งโน้ตมาขอดูคำตอบ พร้อมกระซิบว่า "ช่วยหน่อยนะ ถ้าสอบตกพ่อแม่เราโดนด่าแน่"',
+            character: { name: 'เพื่อนสนิท', avatar: '😰', dialogue: 'ช่วยหน่อยเถอะ เราเป็นเพื่อนกันไม่ใช่เหรอ?' },
+            question: 'คุณจะทำอย่างไร?',
+            options: [
+              { text: 'ให้ดูเพราะเป็นเพื่อนสนิท', correct: false },
+              { text: 'ส่ายหน้าปฏิเสธและทำข้อสอบต่อ', correct: true },
+              { text: 'บอกให้เพื่อนจ่ายเงินแลก', correct: false },
+              { text: 'แกล้งทำเป็นไม่เห็น', correct: false }
+            ],
+            explanation: 'การให้ลอกคำตอบเป็นการทุจริตในการสอบ ซึ่งผิดทั้งกฎของโรงเรียนและหลักจริยธรรม การช่วยเหลือที่ถูกต้องคือการติวก่อนสอบ ไม่ใช่การให้ลอกระหว่างสอบ'
+          },
+          {
+            scenario: 'หลังสอบเสร็จ คุณเห็นว่าเพื่อนกลุ่มหนึ่งกำลังโพสต์ข้อสอบและเฉลยลงในกรุ๊ปไลน์ สำหรับคนที่ยังไม่ได้สอบ',
+            character: { name: 'เพื่อนในกลุ่ม', avatar: '📱', dialogue: 'เข้ามาดูเฉลยกันเร็ว! ใครยังไม่สอบโชคดีแล้ว' },
+            question: 'คุณจะดำเนินการอย่างไร?',
+            options: [
+              { text: 'เฉยๆ ไม่เกี่ยวกับตัวเอง', correct: false },
+              { text: 'แชร์ต่อให้เพื่อนคนอื่น', correct: false },
+              { text: 'ออกจากกลุ่มและแจ้งครูผู้สอน', correct: true },
+              { text: 'ถ่ายรูปเก็บไว้เผื่อใช้ภายหลัง', correct: false }
+            ],
+            explanation: 'การแชร์ข้อสอบล่วงหน้าเป็นการทุจริตที่ส่งผลเสียต่อทุกคน ทำให้การวัดผลไม่ยุติธรรม ควรแจ้งครูเพื่อให้ดำเนินการแก้ไขและป้องกันไม่ให้เกิดซ้ำ'
+          },
+          {
+            scenario: 'ครูประจำวิชาประกาศว่าจะให้คะแนนพิเศษ 10 คะแนนสำหรับนักเรียนที่ช่วยตรวจข้อสอบของเพื่อน แต่คุณสังเกตว่าครูให้คะแนนเฉพาะนักเรียนที่ครูชอบ',
+            character: { name: 'ครูประจำวิชา', avatar: '👨‍🏫', dialogue: 'คนที่ครูเลือกมาช่วยจะได้คะแนนพิเศษนะ' },
+            question: 'คุณควรทำอย่างไร?',
+            options: [
+              { text: 'พยายามประจบครูเพื่อให้ได้เลือก', correct: false },
+              { text: 'ไม่สนใจ ทำคะแนนดีด้วยตัวเอง', correct: false },
+              { text: 'สอบถามครูอย่างสุภาพถึงเกณฑ์การเลือก หรือแจ้งผู้บริหาร', correct: true },
+              { text: 'ไปบ่นในโซเชียลมีเดีย', correct: false }
+            ],
+            explanation: 'การให้คะแนนพิเศษโดยไม่มีเกณฑ์ที่ชัดเจนและเป็นธรรมเป็นการเลือกปฏิบัติ ควรสอบถามอย่างสุภาพก่อน หากไม่ได้รับคำตอบที่น่าพอใจ สามารถแจ้งผู้บริหารเพื่อพิจารณา'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'ด่านที่ 3: ความโปร่งใสในชมรม',
+        icon: '🏛️',
+        questions: [
+          {
+            scenario: 'คุณเป็นเหรัญญิกของชมรมนักเรียน ประธานชมรมขอให้คุณออกใบเสร็จค่าอุปกรณ์กิจกรรม 5,000 บาท แต่จริงๆ ซื้อมาแค่ 3,000 บาท โดยบอกว่า "ส่วนต่างเอาไว้เลี้ยงสมาชิก"',
+            character: { name: 'ประธานชมรม', avatar: '🎖️', dialogue: 'แค่ 2,000 บาทเอง ไม่มีใครตรวจหรอก' },
+            question: 'คุณจะตอบอย่างไร?',
+            options: [
+              { text: 'ทำตามเพราะประธานขอ', correct: false },
+              { text: 'ปฏิเสธและบันทึกค่าใช้จ่ายตามจริง', correct: true },
+              { text: 'ขอส่วนแบ่งจากเงินส่วนต่าง', correct: false },
+              { text: 'บอกว่าจะทำให้ แต่แอบบันทึกหลักฐานไว้ข่มขู่', correct: false }
+            ],
+            explanation: 'การออกใบเสร็จเกินจริงเป็นการยักยอกเงินและปลอมแปลงเอกสาร แม้จะอ้างว่าเพื่อส่วนรวม แต่วิธีการไม่ถูกต้อง ควรบันทึกตามจริงและเสนอจัดงบเลี้ยงสังสรรค์อย่างถูกต้อง'
+          },
+          {
+            scenario: 'มีการเลือกตั้งคณะกรรมการนักเรียนชุดใหม่ คุณได้ยินว่าผู้สมัครคนหนึ่งแจกเงินให้เพื่อนๆ เพื่อให้โหวตให้',
+            character: { name: 'ผู้สมัครเลือกตั้ง', avatar: '🗳️', dialogue: 'ใครโหวตให้ผมได้ 50 บาท เลือกคนดีต้องได้รางวัล!' },
+            question: 'คุณจะทำอย่างไร?',
+            options: [
+              { text: 'รับเงินและโหวตให้', correct: false },
+              { text: 'ไม่รับเงินแต่ก็ไม่ทำอะไร', correct: false },
+              { text: 'ปฏิเสธเงินและแจ้งคณะกรรมการการเลือกตั้ง', correct: true },
+              { text: 'ต่อรองขอเพิ่มเป็น 100 บาท', correct: false }
+            ],
+            explanation: 'การซื้อเสียงเป็นการทุจริตในระบอบประชาธิปไตย ทำลายสิทธิในการเลือกอย่างเป็นธรรม ควรปฏิเสธและแจ้งให้มีการตรวจสอบเพื่อรักษาความบริสุทธิ์ของการเลือกตั้ง'
+          },
+          {
+            scenario: 'ชมรมได้รับงบประมาณสนับสนุนจากโรงเรียน 20,000 บาท คุณพบว่าที่ปรึกษาชมรมขอให้หักเงินส่วนหนึ่งให้ตนเองเป็น "ค่าที่ปรึกษา" โดยไม่ผ่านการอนุมัติ',
+            character: { name: 'อาจารย์ที่ปรึกษา', avatar: '👩‍🏫', dialogue: 'หักให้ครู 3,000 นะ ถือว่าค่าตอบแทนที่ช่วยพวกเธอ' },
+            question: 'คุณควรดำเนินการอย่างไร?',
+            options: [
+              { text: 'หักให้ตามที่ครูขอ', correct: false },
+              { text: 'สอบถามกฎระเบียบจากฝ่ายบริหารและทำตามระเบียบ', correct: true },
+              { text: 'หักให้แต่ไม่บันทึกในบัญชี', correct: false },
+              { text: 'ขู่ว่าจะแจ้งผู้อำนวยการ', correct: false }
+            ],
+            explanation: 'การเรียกรับเงินโดยไม่ผ่านระเบียบอาจเข้าข่ายทุจริต ควรตรวจสอบกับฝ่ายบริหารว่ามีระเบียบเรื่องค่าตอบแทนที่ปรึกษาหรือไม่ และดำเนินการอย่างถูกต้องตามระบบ'
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'ด่านที่ 4: จริยธรรมออนไลน์',
+        icon: '💻',
+        questions: [
+          {
+            scenario: 'คุณกำลังทำรายงานกลุ่ม สมาชิกในกลุ่มเสนอให้ใช้ AI เขียนรายงานทั้งหมดแล้วส่งเป็นผลงานของกลุ่ม โดยไม่บอกครู',
+            character: { name: 'เพื่อนในกลุ่ม', avatar: '🤖', dialogue: 'ใช้ AI เขียนเถอะ เร็วดี ไม่มีใครรู้หรอก' },
+            question: 'คุณจะทำอย่างไร?',
+            options: [
+              { text: 'ทำตามเพราะสะดวกและรวดเร็ว', correct: false },
+              { text: 'เสนอให้ใช้ AI เป็นเครื่องมือช่วย แต่ต้องเขียนเองและอ้างอิงให้ถูกต้อง', correct: true },
+              { text: 'ไม่ยุ่งเกี่ยว ปล่อยให้คนอื่นตัดสินใจ', correct: false },
+              { text: 'ยอมแต่ขอไม่ใส่ชื่อตัวเอง', correct: false }
+            ],
+            explanation: 'การใช้ AI เขียนงานแล้วอ้างว่าเป็นผลงานตัวเองถือเป็นการโกงทางวิชาการ AI สามารถใช้เป็นเครื่องมือช่วยค้นคว้าหรือตรวจสอบได้ แต่ต้องเขียนด้วยตัวเองและอ้างอิงอย่างถูกต้อง'
+          },
+          {
+            scenario: 'คุณพบเว็บไซต์ที่ขายรายงานและการบ้านสำเร็จรูป มีรุ่นพี่แนะนำว่า "ซื้อไปเถอะ ราคาไม่แพง แค่ 200 บาทได้เกรด A"',
+            character: { name: 'รุ่นพี่', avatar: '😎', dialogue: 'พี่เคยซื้อมาแล้ว ง่ายมาก ครูไม่มีทางรู้' },
+            question: 'คุณจะตอบรุ่นพี่อย่างไร?',
+            options: [
+              { text: 'ขอลิงก์เว็บไซต์มาซื้อบ้าง', correct: false },
+              { text: 'ปฏิเสธและอธิบายว่าการซื้องานส่งผิดจริยธรรม', correct: true },
+              { text: 'ไม่ตอบแต่แอบไปซื้อเอง', correct: false },
+              { text: 'บอกว่าสนใจแต่ขอดูตัวอย่างก่อน', correct: false }
+            ],
+            explanation: 'การซื้อรายงานสำเร็จรูปเป็นการทุจริตทางวิชาการ นอกจากผิดกฎแล้ว ยังทำให้เสียโอกาสในการเรียนรู้จริง และอาจนำไปสู่ปัญหาในอนาคตเมื่อต้องใช้ความรู้จริง'
+          },
+          {
+            scenario: 'คุณได้รับอีเมลจากคนแอบอ้างว่าเป็นเจ้าหน้าที่โรงเรียน ขอให้กรอกรหัสผ่านเพื่อ "ยืนยันตัวตน" มิฉะนั้นบัญชีจะถูกระงับ',
+            character: { name: 'อีเมลปลอม', avatar: '📧', dialogue: 'กรุณายืนยันตัวตนภายใน 24 ชั่วโมง มิฉะนั้นบัญชีจะถูกปิด!' },
+            question: 'คุณจะทำอย่างไร?',
+            options: [
+              { text: 'รีบกรอกข้อมูลทันที กลัวบัญชีถูกระงับ', correct: false },
+              { text: 'ไม่ตอบกลับและแจ้งครูหรือเจ้าหน้าที่ IT ของโรงเรียน', correct: true },
+              { text: 'ส่งต่อให้เพื่อนช่วยดู', correct: false },
+              { text: 'ลบอีเมลและไม่บอกใคร', correct: false }
+            ],
+            explanation: 'นี่คือการหลอกลวงแบบ Phishing หน่วยงานจริงจะไม่ขอรหัสผ่านผ่านอีเมล ควรไม่ตอบกลับและแจ้งเจ้าหน้าที่เพื่อเตือนคนอื่นๆ ด้วย'
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'ด่านที่ 5: พลเมืองต้านโกง',
+        icon: '🦸',
+        questions: [
+          {
+            scenario: 'คุณเห็นข่าวว่ามีการทุจริตในโครงการอาหารกลางวันของโรงเรียน โดยมีการซื้อวัตถุดิบราคาสูงเกินจริง แต่ผู้ที่ทำคือญาติของผู้บริหาร',
+            character: { name: 'ชาวบ้านในชุมชน', avatar: '👥', dialogue: 'รู้กันทั้งหมู่บ้านแต่ไม่มีใครกล้าพูด กลัวมีปัญหา' },
+            question: 'ในฐานะนักเรียน คุณสามารถทำอะไรได้บ้าง?',
+            options: [
+              { text: 'ไม่ทำอะไร เรื่องของผู้ใหญ่', correct: false },
+              { text: 'ไปด่าในโซเชียลมีเดีย', correct: false },
+              { text: 'รวบรวมข้อมูลและแจ้งหน่วยงานที่รับผิดชอบ เช่น ป.ป.ช. หรือศูนย์ดำรงธรรม', correct: true },
+              { text: 'ไปประท้วงที่หน้าโรงเรียน', correct: false }
+            ],
+            explanation: 'ประชาชนทุกคนมีสิทธิ์แจ้งเบาะแสการทุจริตต่อหน่วยงานที่เกี่ยวข้อง เช่น ป.ป.ช. (คณะกรรมการป้องกันและปราบปรามการทุจริตแห่งชาติ) หรือศูนย์ดำรงธรรม โดยผู้แจ้งจะได้รับการคุ้มครอง'
+          },
+          {
+            scenario: 'เพื่อนของคุณถูกเจ้าหน้าที่ขอเงิน 500 บาทเพื่อ "เร่งรัด" การออกเอกสารที่ควรจะฟรี เพื่อนกำลังจะจ่ายเพราะรีบใช้เอกสาร',
+            character: { name: 'เพื่อน', avatar: '😟', dialogue: 'ต้องใช้เอกสารด่วนมาก จ่ายไปเถอะ แค่ 500 บาทเอง' },
+            question: 'คุณจะแนะนำเพื่อนอย่างไร?',
+            options: [
+              { text: 'ให้จ่ายไปเพราะรีบ', correct: false },
+              { text: 'แนะนำให้ปฏิเสธ ขอชื่อเจ้าหน้าที่ และยื่นเรื่องร้องเรียน', correct: true },
+              { text: 'ช่วยออกเงินให้เพื่อน', correct: false },
+              { text: 'บอกให้ต่อรองขอลดราคา', correct: false }
+            ],
+            explanation: 'การเรียกรับเงินเพื่อเร่งบริการที่ควรฟรีคือการเรียกสินบน ควรจดชื่อเจ้าหน้าที่และหน่วยงาน แล้วยื่นเรื่องร้องเรียนต่อผู้บังคับบัญชาหรือศูนย์รับเรื่องร้องเรียน'
+          },
+          {
+            scenario: 'คุณต้องการเป็นส่วนหนึ่งของการต่อต้านการทุจริตในสังคม แต่ยังเป็นนักเรียนอยู่',
+            character: { name: 'ตัวคุณเอง', avatar: '🌟', dialogue: 'ฉันอยากทำอะไรสักอย่าง แต่ยังเด็กอยู่ จะทำอะไรได้บ้างนะ?' },
+            question: 'นักเรียนสามารถมีส่วนร่วมต้านทุจริตได้อย่างไร?',
+            options: [
+              { text: 'รอจนโตก่อนค่อยทำ', correct: false },
+              { text: 'เริ่มจากตัวเอง: ซื่อสัตย์ ไม่โกง ไม่รับสินบน และเป็นแบบอย่างที่ดี', correct: true },
+              { text: 'ไปประท้วงเรียกร้อง', correct: false },
+              { text: 'โพสต์ด่านักการเมืองในโซเชียล', correct: false }
+            ],
+            explanation: 'การต่อต้านทุจริตเริ่มต้นได้ทุกวัย โดยเริ่มจากตัวเอง: ซื่อสัตย์ในการเรียน ไม่โกงสอบ ไม่ลอกการบ้าน ไม่รับหรือให้สินบน และกล้าพูดความจริง เมื่อทุกคนทำ สังคมก็จะดีขึ้น'
+          }
+        ]
+      }
+    ];
+
+    // Game state
+    let gameState = {
+      currentLevel: 0,
+      currentQuestion: 0,
+      score: 0,
+      levelScores: [0, 0, 0, 0, 0],
+      levelCompleted: [false, false, false, false, false],
+      totalStars: 0
+    };
+
+    // Initialize SDK
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const title = config.game_title || defaultConfig.game_title;
+        const welcome = config.welcome_message || defaultConfig.welcome_message;
+        
+        document.getElementById('title-display').textContent = title;
+        document.getElementById('welcome-display').textContent = welcome;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => window.elementSdk.setConfig({ primary_color: value })
+          },
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => window.elementSdk.setConfig({ background_color: value })
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => window.elementSdk.setConfig({ accent_color: value })
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || 'Prompt',
+          set: (value) => window.elementSdk.setConfig({ font_family: value })
+        },
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['game_title', config.game_title || defaultConfig.game_title],
+        ['welcome_message', config.welcome_message || defaultConfig.welcome_message]
+      ])
+    });
+
+    // Screen management
+    function showScreen(screenId) {
+      document.querySelectorAll('#app > div').forEach(screen => {
+        screen.classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // Start game
+    function startGame() {
+      showLevelMap();
+    }
+
+    // Show level map
+    function showLevelMap() {
+      renderLevelMap();
+      showScreen('level-map');
+    }
+
+    // Render level map
+    function renderLevelMap() {
+      const container = document.getElementById('level-nodes');
+      container.innerHTML = '';
+      
+      levels.forEach((level, index) => {
+        const isUnlocked = index === 0 || gameState.levelCompleted[index - 1];
+        const isCompleted = gameState.levelCompleted[index];
+        const stars = gameState.levelScores[index];
+        
+        const node = document.createElement('div');
+        node.className = `flex items-center mb-6 ${index % 2 === 0 ? '' : 'flex-row-reverse'}`;
+        
+        node.innerHTML = `
+          <div class="level-node ${isUnlocked ? 'cursor-pointer' : 'locked opacity-50'} 
+                      ${isCompleted ? 'bg-gradient-to-br from-green-400 to-emerald-500' : 
+                        isUnlocked ? 'bg-gradient-to-br from-blue-400 to-purple-500' : 
+                        'bg-slate-600'} 
+                      w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg
+                      ${isUnlocked ? 'hover:shadow-xl' : ''}"
+               onclick="${isUnlocked ? `selectLevel(${index})` : ''}">
+            <span class="text-3xl">${isCompleted ? '✅' : level.icon}</span>
+            ${isCompleted ? `<span class="text-xs text-white mt-1">${'⭐'.repeat(stars)}</span>` : ''}
+          </div>
+          <div class="flex-1 px-4">
+            <h3 class="font-semibold ${isUnlocked ? 'text-white' : 'text-slate-500'}">${level.title}</h3>
+            <p class="text-sm ${isUnlocked ? 'text-blue-200' : 'text-slate-500'}">
+              ${isCompleted ? `สำเร็จแล้ว! (${stars}/3 ดาว)` : isUnlocked ? 'พร้อมเล่น' : '🔒 ยังไม่ปลดล็อก'}
+            </p>
+          </div>
+        `;
+        
+        container.appendChild(node);
+        
+        // Add connector line
+        if (index < levels.length - 1) {
+          const connector = document.createElement('div');
+          connector.className = `level-connector mx-auto w-1 h-8 ${
+            gameState.levelCompleted[index] ? 'bg-gradient-to-b from-green-400 to-blue-400' : 'bg-slate-600'
+          } rounded-full`;
+          container.appendChild(connector);
+        }
+      });
+      
+      // Update stats
+      const completedCount = gameState.levelCompleted.filter(Boolean).length;
+      document.getElementById('total-stars').textContent = gameState.totalStars;
+      document.getElementById('overall-progress').style.width = `${(completedCount / 5) * 100}%`;
+      document.getElementById('progress-text').textContent = `${completedCount}/5 ด่านสำเร็จ`;
+    }
+
+    // Select level
+    function selectLevel(levelIndex) {
+      gameState.currentLevel = levelIndex;
+      gameState.currentQuestion = 0;
+      gameState.score = 0;
+      startQuiz();
+    }
+
+    // Start quiz
+    function startQuiz() {
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    // Render question
+    function renderQuestion() {
+      const level = levels[gameState.currentLevel];
+      const question = level.questions[gameState.currentQuestion];
+      
+      document.getElementById('level-badge').textContent = `ด่าน ${gameState.currentLevel + 1}`;
+      document.getElementById('question-number').textContent = `คำถามที่ ${gameState.currentQuestion + 1}/${level.questions.length}`;
+      document.getElementById('question-stars').textContent = '☆'.repeat(level.questions.length);
+      
+      const progress = ((gameState.currentQuestion) / level.questions.length) * 100;
+      document.getElementById('quiz-progress').style.width = `${progress}%`;
+      
+      document.getElementById('scenario-text').textContent = question.scenario;
+      document.getElementById('character-name').textContent = question.character.name;
+      document.getElementById('character-dialogue').textContent = `"${question.character.dialogue}"`;
+      document.getElementById('character-avatar').textContent = question.character.avatar;
+      document.getElementById('question-text').textContent = question.question;
+      
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.className = `option-hover w-full text-left p-4 rounded-xl border-2 border-slate-200 
+                              hover:border-blue-400 hover:bg-blue-50 transition-all duration-300
+                              flex items-center gap-3`;
+        optionBtn.innerHTML = `
+          <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-semibold text-slate-600">
+            ${String.fromCharCode(65 + index)}
+          </span>
+          <span class="text-slate-700">${option.text}</span>
+        `;
+        optionBtn.onclick = () => selectAnswer(index, option.correct, question.explanation);
+        optionsContainer.appendChild(optionBtn);
+      });
+      
+      // Animate card
+      const card = document.getElementById('question-card');
+      card.classList.remove('slide-up');
+      void card.offsetWidth;
+      card.classList.add('slide-up');
+    }
+
+    // Select answer
+    function selectAnswer(index, isCorrect, explanation) {
+      const options = document.querySelectorAll('#options-container button');
+      
+      options.forEach((btn, i) => {
+        btn.disabled = true;
+        const question = levels[gameState.currentLevel].questions[gameState.currentQuestion];
+        if (question.options[i].correct) {
+          btn.classList.add('bg-green-100', 'border-green-400');
+          btn.querySelector('span:first-child').classList.add('bg-green-500', 'text-white');
+        } else if (i === index && !isCorrect) {
+          btn.classList.add('bg-red-100', 'border-red-400', 'shake');
+          btn.querySelector('span:first-child').classList.add('bg-red-500', 'text-white');
+        }
+      });
+      
+      if (isCorrect) {
+        gameState.score++;
+      }
+      
+      // Show feedback modal
+      setTimeout(() => {
+        showFeedback(isCorrect, explanation);
+      }, 800);
+    }
+
+    // Show feedback
+    function showFeedback(isCorrect, explanation) {
+      const modal = document.getElementById('feedback-modal');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const text = document.getElementById('feedback-text');
+      const explanationText = document.getElementById('explanation-text');
+      
+      if (isCorrect) {
+        icon.textContent = '🎉';
+        title.textContent = 'ถูกต้อง!';
+        title.className = 'text-2xl font-bold mb-2 text-green-600';
+        text.textContent = 'ยอดเยี่ยมมาก! คุณตัดสินใจได้ถูกต้อง';
+      } else {
+        icon.textContent = '😅';
+        title.textContent = 'ยังไม่ถูกต้อง';
+        title.className = 'text-2xl font-bold mb-2 text-amber-600';
+        text.textContent = 'ไม่เป็นไร มาเรียนรู้จากข้อนี้กัน';
+      }
+      
+      explanationText.textContent = explanation;
+      
+      const level = levels[gameState.currentLevel];
+      const isLastQuestion = gameState.currentQuestion >= level.questions.length - 1;
+      document.getElementById('next-button').textContent = isLastQuestion ? 'ดูผลลัพธ์ →' : 'คำถามถัดไป →';
+      
+      modal.classList.remove('hidden');
+    }
+
+    // Next question
+    function nextQuestion() {
+      document.getElementById('feedback-modal').classList.add('hidden');
+      
+      const level = levels[gameState.currentLevel];
+      
+      if (gameState.currentQuestion < level.questions.length - 1) {
+        gameState.currentQuestion++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // Show result
+    function showResult() {
+      const level = levels[gameState.currentLevel];
+      const totalQuestions = level.questions.length;
+      const score = gameState.score;
+      const stars = score;
+      
+      // Update game state
+      gameState.levelScores[gameState.currentLevel] = Math.max(gameState.levelScores[gameState.currentLevel], stars);
+      gameState.levelCompleted[gameState.currentLevel] = true;
+      gameState.totalStars = gameState.levelScores.reduce((a, b) => a + b, 0);
+      
+      // Update UI
+      let icon, title, message;
+      if (score === totalQuestions) {
+        icon = '🏆';
+        title = 'สมบูรณ์แบบ!';
+        message = 'คุณตอบถูกทุกข้อ! คุณมีความเข้าใจเรื่องการต่อต้านทุจริตเป็นอย่างดี';
+      } else if (score >= totalQuestions * 0.6) {
+        icon = '🎉';
+        title = 'ทำได้ดี!';
+        message = 'คุณผ่านด่านนี้แล้ว! ลองทบทวนเนื้อหาเพื่อทำคะแนนให้ดียิ่งขึ้น';
+      } else {
+        icon = '💪';
+        title = 'พยายามต่อไป!';
+        message = 'ลองอ่านคำอธิบายและเล่นอีกครั้งเพื่อเพิ่มความเข้าใจ';
+      }
+      
+      document.getElementById('result-icon').textContent = icon;
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-message').textContent = message;
+      document.getElementById('result-score').textContent = `${score}/${totalQuestions}`;
+      document.getElementById('result-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(totalQuestions - stars);
+      
+      showScreen('result-screen');
+      
+      // Check if all levels completed
+      if (gameState.levelCompleted.every(Boolean)) {
+        setTimeout(() => {
+          showCertificate();
+        }, 2000);
+      }
+    }
+
+    // Show certificate
+    function showCertificate() {
+      const totalStars = gameState.totalStars;
+      const maxStars = 15;
+      
+      document.getElementById('cert-stars').textContent = '⭐'.repeat(Math.min(5, Math.ceil(totalStars / 3)));
+      document.getElementById('cert-total-stars').textContent = `รวม ${totalStars}/${maxStars} ดาว`;
+      
+      showScreen('certificate-screen');
+    }
+
+    // Retry level
+    function retryLevel() {
+      gameState.currentQuestion = 0;
+      gameState.score = 0;
+      startQuiz();
+    }
+
+    // Restart game
+    function restartGame() {
+      gameState = {
+        currentLevel: 0,
+        currentQuestion: 0,
+        score: 0,
+        levelScores: [0, 0, 0, 0, 0],
+        levelCompleted: [false, false, false, false, false],
+        totalStars: 0
+      };
+      showScreen('start-screen');
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bfe554b53af4042',t:'MTc2ODc0MTgzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
